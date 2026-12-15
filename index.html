@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Tracker Radeva</title>
+<style>
+  :root{--bg:#f8f6f3;--kartu:#fff;--teks:#2f3a33;--redup:#59645d;--utama:#4f7564;--garis:#e8e3da;
+    --asi:#ead3cc;--sufor:#cfdde6;--popok:#e9ddbd;--vit:#d0ded1}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;background:var(--bg);color:var(--teks);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:16px}
+  main{max-width:480px;margin:0 auto;padding:16px 16px 40px}
+  [hidden]{display:none!important}
+  h1{font-size:22px;margin:0}
+  h2{font-size:15px;margin:24px 0 10px}
+  .redup{color:var(--redup);font-size:13px}
+  button,input,select{font:inherit;color:inherit}
+  button{cursor:pointer;border:0;background:none}
+  button:disabled{opacity:.5}
+  button:focus-visible,input:focus-visible{outline:2px solid var(--utama);outline-offset:2px}
+  header{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:14px}
+  .kecil{border:1px solid var(--garis);background:var(--kartu);border-radius:99px;padding:8px 14px;font-size:13px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .aksi{border-radius:18px;padding:14px;text-align:left;min-height:112px;display:flex;flex-direction:column;gap:2px}
+  .aksi .ikon{font-size:26px}
+  .aksi b{font-size:15px}
+  .aksi span.redup{color:#4d5850;font-size:12px}
+  .ringkas{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+  .ringkas>div{border-radius:12px;padding:10px 2px;text-align:center}
+  .ringkas h3{margin:0 0 6px;font-size:13px;font-weight:700;white-space:nowrap}
+  .ringkas b{display:block;font-size:17px;line-height:1.5;white-space:nowrap}
+  .ringkas b.dua{font-size:13px;line-height:1.5}
+  .tanggal{display:flex;justify-content:space-between;align-items:center;margin:22px 0 10px}
+  .tanggal strong{font-size:15px}
+  .item{display:flex;gap:12px;align-items:center;background:var(--kartu);border:1px solid var(--garis);border-radius:14px;padding:10px 12px;margin-bottom:8px}
+  .bulat{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;flex:none}
+  .isi{flex:1;min-width:0;overflow-wrap:anywhere}
+  .hapus{color:var(--redup);font-size:13px;padding:8px}
+  .hapus.yakin{color:#a4372c;font-weight:700}
+  .tirai{position:fixed;inset:0;background:rgba(30,40,34,.45);display:flex;align-items:flex-end;justify-content:center;z-index:5}
+  .lembar{background:var(--bg);width:100%;max-width:480px;border-radius:22px 22px 0 0;padding:20px 16px 24px;max-height:92vh;overflow:auto}
+  label{display:block;font-size:13px;color:var(--redup);margin:14px 0 6px}
+  input{width:100%;padding:12px;border:1px solid var(--garis);border-radius:12px;background:var(--kartu);min-width:0}
+  .pilihan{display:flex;flex-wrap:wrap;gap:8px}
+  .pilihan button{border:1px solid var(--garis);background:var(--kartu);border-radius:99px;padding:10px 16px;font-size:14px}
+  .pilihan button[aria-pressed=true]{background:var(--utama);border-color:var(--utama);color:#fff}
+  .simpan{width:100%;background:var(--utama);color:#fff;border-radius:14px;padding:14px;font-weight:700;margin-top:20px}
+  .batal{width:100%;padding:12px;color:var(--redup)}
+  #pesan{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--teks);color:#fff;padding:10px 16px;border-radius:99px;font-size:13px;z-index:9;max-width:90%;text-align:center}
+</style>
+</head>
+<body>
+<main id="masuk" hidden>
+  <h1>👶 Tracker Radeva</h1>
+  <p class="redup">Isi sekali saja di HP ini.</p>
+  <form id="formMasuk">
+    <label for="nama">Nama kamu</label>
+    <input id="nama" placeholder="Ibu / Ayah" required maxlength="20">
+    <label for="kode">Kode keluarga</label>
+    <input id="kode" type="password" required>
+    <button class="simpan">Masuk</button>
+  </form>
+</main>
+
+<main id="app" hidden>
+  <header>
+    <div><h1>👶 Tracker Radeva</h1><div class="redup" id="status">Memuat…</div></div>
+    <button class="kecil" id="segarkan">↻ Segarkan</button>
+  </header>
+  <div class="grid" id="tombol"></div>
+  <div class="tanggal">
+    <button class="kecil" id="mundur" aria-label="Hari sebelumnya">‹</button>
+    <strong id="judulHari"></strong>
+    <button class="kecil" id="maju" aria-label="Hari berikutnya">›</button>
+  </div>
+  <div class="ringkas" id="ringkas"></div>
+  <h2>Riwayat</h2>
+  <div id="riwayat"></div>
+  <p style="text-align:center"><button class="redup" id="keluar">Ganti nama / kode</button></p>
+</main>
+
+<div class="tirai" id="tirai" hidden>
+  <form class="lembar" id="formCatat">
+    <h1 id="judulForm"></h1>
+    <div id="kolom"></div>
+    <label for="waktu">Waktu</label>
+    <input id="waktu" type="datetime-local" required>
+    <label for="catatan">Catatan (opsional)</label>
+    <input id="catatan" maxlength="200">
+    <button class="simpan" id="tblSimpan">Simpan</button>
+    <button type="button" class="batal" id="batal">Batal</button>
+  </form>
+</div>
+<div id="pesan" role="status" hidden></div>
+
+<script>
+// GANTI dengan link web app kamu (yang berakhiran /exec)
+const URL_SCRIPT = 'TEMPEL_LINK_EXEC_DI_SINI';
+
+const JENIS = {
+  'ASI': {ikon:'🤱', warna:'var(--asi)', label:'Minum ASI'},
+  'Susu Formula': {ikon:'🍼', warna:'var(--sufor)', label:'Susu Formula'},
+  'Ganti Popok': {ikon:'🧷', warna:'var(--popok)', label:'Ganti Popok'},
+  'Vitamin': {ikon:'💊', warna:'var(--vit)', label:'Vitamin'}
+};
+const $ = id => document.getElementById(id);
+let data = [], geser = 0, aktif = '', idBaru = '', memori = {};
+
+function baca(k){ try { return localStorage.getItem(k) || memori[k] || ''; } catch(e) { return memori[k] || ''; } }
+function tulis(k,v){ memori[k] = v; try { localStorage.setItem(k,v); } catch(e) {} }
+
+async function panggil(fungsi, ...arg){
+  const r = await fetch(URL_SCRIPT, {method:'POST', body:JSON.stringify({fungsi, arg:[baca('tb_kode'), ...arg]})});
+  const j = await r.json();
+  if (!j.ok) throw new Error(j.error);
+  return j.hasil;
+}
+
+function pesan(t){
+  const p = $('pesan'); p.textContent = t; p.hidden = false;
+  clearTimeout(pesan.t); pesan.t = setTimeout(() => p.hidden = true, 3000);
+}
+
+function el(tag, kelas, teks){
+  const e = document.createElement(tag);
+  if (kelas) e.className = kelas;
+  if (teks !== undefined) e.textContent = teks;
+  return e;
+}
+
+function galat(e){
+  if (String(e.message || e).includes('KODE_SALAH')) { tulis('tb_kode',''); tampil(); pesan('Kode keluarga salah'); }
+  else { $('status').textContent = 'Gagal tersambung. Coba segarkan.'; pesan('Gagal. Periksa internet, lalu coba lagi.'); }
+}
+
+function terima(hasil){
+  data = hasil;
+  $('status').textContent = 'Diperbarui ' + jam(Date.now()) + ' · ' + baca('tb_nama');
+  gambar();
+}
+
+function muat(){ if (baca('tb_kode')) panggil('ambilData').then(terima).catch(galat); }
+
+const jam = t => new Date(t).toLocaleTimeString('id-ID', {hour:'2-digit', minute:'2-digit'});
+function lalu(t){
+  const m = Math.max(0, Math.round((Date.now() - t) / 60000));
+  if (m < 60) return m + ' mnt lalu';
+  if (m < 1440) return Math.floor(m/60) + ' j ' + (m%60) + ' mnt lalu';
+  return Math.floor(m/1440) + ' hari lalu';
+}
+const rincian = d => [d.detail, d.jumlah !== '' ? d.jumlah + ' ' + d.satuan : ''].filter(Boolean).join(' · ');
+
+function gambar(){
+  $('tombol').replaceChildren(...Object.entries(JENIS).map(([nama, j]) => {
+    const akhir = data.find(d => d.aktivitas === nama && d.waktu <= Date.now());
+    const b = el('button','aksi'); b.type = 'button'; b.style.background = j.warna;
+    b.append(el('span','ikon', j.ikon), el('b','', '+ ' + j.label),
+      el('span','redup', akhir ? 'Terakhir ' + lalu(akhir.waktu) : 'Belum ada catatan'));
+    if (akhir && rincian(akhir)) b.append(el('span','redup', rincian(akhir)));
+    b.onclick = () => buka(nama);
+    return b;
+  }));
+
+  const hari = new Date(); hari.setDate(hari.getDate() + geser);
+  $('judulHari').textContent = geser === 0 ? 'Hari ini' : geser === -1 ? 'Kemarin'
+    : hari.toLocaleDateString('id-ID', {weekday:'long', day:'numeric', month:'short'});
+  $('maju').disabled = geser >= 0; $('mundur').disabled = geser <= -6;
+
+  const list = data.filter(d => new Date(d.waktu).toDateString() === hari.toDateString());
+  const per = n => list.filter(d => d.aktivitas === n);
+  const total = (n, s) => per(n).filter(d => d.satuan === s).reduce((a,d) => a + Number(d.jumlah || 0), 0);
+  const popok = per('Ganti Popok');
+  const kali = kata => popok.filter(d => d.detail.toLowerCase().includes(kata)).length + '×';
+  const kotak = [
+    ['ASI', [total('ASI','ml') + ' ml']],
+    ['Susu Formula', [total('Susu Formula','ml') + ' ml']],
+    ['Ganti Popok', ['Pipis ' + kali('pipis'), 'Pup ' + kali('pup')]],
+    ['Vitamin', [per('Vitamin').length + '×']]
+  ];
+  $('ringkas').replaceChildren(...kotak.map(([nama, isi]) => {
+    const d = el('div'); d.style.background = JENIS[nama].warna;
+    d.append(el('h3','', ({'Ganti Popok':'Popok','Susu Formula':'Sufor'}[nama] || nama)),
+      ...isi.map(t => el('b', isi.length > 1 ? 'dua' : '', t)));
+    return d;
+  }));
+
+  $('riwayat').replaceChildren(...(list.length ? list.map(item) : [el('p','redup','Belum ada catatan di hari ini.')]));
+}
+
+function item(d){
+  const j = JENIS[d.aktivitas] || {ikon:'•', warna:'var(--garis)', label:d.aktivitas};
+  const baris = el('div','item'), ikon = el('div','bulat', j.ikon), isi = el('div','isi');
+  ikon.style.background = j.warna;
+  isi.append(el('div','', jam(d.waktu) + ' · ' + j.label),
+    el('div','redup', [rincian(d), d.catatan, d.oleh && 'oleh ' + d.oleh].filter(Boolean).join(' · ')));
+  const h = el('button','hapus','Hapus'); h.type = 'button';
+  h.onclick = () => {
+    if (!h.classList.contains('yakin')) {
+      h.classList.add('yakin'); h.textContent = 'Yakin?';
+      setTimeout(() => { h.classList.remove('yakin'); h.textContent = 'Hapus'; }, 3000);
+      return;
+    }
+    h.disabled = true;
+    panggil('hapus', d.id).then(r => { terima(r); pesan('Catatan dihapus'); }).catch(e => { h.disabled = false; galat(e); });
+  };
+  baris.append(ikon, isi, h);
+  return baris;
+}
+
+function pilihan(id, judul, opsi){
+  const bungkus = el('div'), grup = el('div','pilihan');
+  grup.id = id;
+  opsi.forEach((o, i) => {
+    const b = el('button','',o); b.type = 'button'; b.setAttribute('aria-pressed', i === 0);
+    b.onclick = () => {
+      grup.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+      if (id === 'detail' && aktif === 'ASI') aturAsi(o);
+    };
+    grup.append(b);
+  });
+  bungkus.append(el('label','',judul), grup);
+  return bungkus;
+}
+
+function isian(id, judul, tipe, nilai){
+  const bungkus = el('div'), l = el('label','',judul), i = el('input');
+  l.htmlFor = id; i.id = id; i.type = tipe; i.value = nilai || '';
+  if (tipe === 'number') { i.min = 1; i.max = 500; i.inputMode = 'numeric'; }
+  bungkus.append(l, i);
+  return bungkus;
+}
+
+function aturAsi(pilih){
+  const botol = pilih === 'ASI perah (botol)';
+  document.querySelector('label[for=jumlah]').textContent = botol ? 'Jumlah (ml)' : 'Lama menyusu (menit)';
+}
+
+function buka(nama){
+  aktif = nama;
+  idBaru = Date.now().toString(36) + Math.random().toString(36).slice(2,8);
+  $('formCatat').reset();
+  $('judulForm').textContent = JENIS[nama].ikon + ' ' + JENIS[nama].label;
+  const k = [];
+  if (nama === 'ASI') k.push(pilihan('detail','Cara',['Kiri','Kanan','Kiri & kanan','ASI perah (botol)']), isian('jumlah','Lama menyusu (menit)','number'));
+  if (nama === 'Susu Formula') k.push(isian('jumlah','Jumlah (ml)','number'));
+  if (nama === 'Ganti Popok') k.push(pilihan('detail','Isi popok',['Pipis','Pup','Pipis & pup']));
+  if (nama === 'Vitamin') k.push(isian('namaVit','Nama vitamin','text', baca('tb_vit') || 'Vitamin D'), isian('dosis','Dosis (opsional, mis. 1 tetes)','text', baca('tb_dosis')));
+  $('kolom').replaceChildren(...k);
+  if (nama === 'Susu Formula') $('jumlah').required = true;
+  const s = new Date(); s.setMinutes(s.getMinutes() - s.getTimezoneOffset());
+  $('waktu').value = s.toISOString().slice(0,16);
+  $('tblSimpan').disabled = false; $('tblSimpan').textContent = 'Simpan';
+  $('tirai').hidden = false;
+}
+
+$('formCatat').onsubmit = ev => {
+  ev.preventDefault();
+  const pilih = document.querySelector('#detail [aria-pressed=true]');
+  const c = {id:idBaru, aktivitas:aktif, waktu:new Date($('waktu').value).getTime(),
+    detail: pilih ? pilih.textContent : '', jumlah:'', satuan:'', catatan:$('catatan').value, oleh:baca('tb_nama')};
+  if ($('jumlah') && $('jumlah').value) {
+    c.jumlah = Number($('jumlah').value);
+    c.satuan = (aktif === 'Susu Formula' || c.detail === 'ASI perah (botol)') ? 'ml' : 'menit';
+  }
+  if (aktif === 'Vitamin') {
+    tulis('tb_vit', $('namaVit').value); tulis('tb_dosis', $('dosis').value);
+    c.detail = [$('namaVit').value, $('dosis').value].filter(Boolean).join(', ');
+  }
+  $('tblSimpan').disabled = true; $('tblSimpan').textContent = 'Menyimpan…';
+  panggil('simpan', c).then(r => { $('tirai').hidden = true; geser = 0; terima(r); pesan('Tersimpan ✓'); })
+    .catch(e => { $('tblSimpan').disabled = false; $('tblSimpan').textContent = 'Simpan'; galat(e); });
+};
+
+function tampil(){
+  const sudah = baca('tb_kode') && baca('tb_nama');
+  $('masuk').hidden = !!sudah; $('app').hidden = !sudah; $('tirai').hidden = true;
+  if (sudah) { gambar(); muat(); }
+}
+
+$('formMasuk').onsubmit = ev => {
+  ev.preventDefault();
+  tulis('tb_nama', $('nama').value.trim()); tulis('tb_kode', $('kode').value.trim()); tampil();
+};
+$('batal').onclick = () => $('tirai').hidden = true;
+$('segarkan').onclick = muat;
+$('mundur').onclick = () => { geser--; gambar(); };
+$('maju').onclick = () => { geser++; gambar(); };
+$('keluar').onclick = () => { tulis('tb_kode',''); tampil(); };
+document.addEventListener('visibilitychange', () => { if (!document.hidden) muat(); });
+setInterval(() => { if (!document.hidden && $('tirai').hidden) muat(); }, 30000);
+tampil();
+</script>
+</body>
+</html>
