@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Tracker Bayi</title>
+<style>
+  :root{--bg:#f4efe6;--kartu:#fffdf8;--teks:#3a3226;--redup:#645b4b;--utama:#5f6b3a;--garis:#e3dac6;
+    --asi:#e8c9b5;--sufor:#d3d6b4;--popok:#ecdcb4;--vit:#c8d0a6;--tidur:#d9ccbb;--aksen:#a4562f;--peringatan:#efddb8}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;background:var(--bg);color:var(--teks);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:16px}
+  main{max-width:480px;margin:0 auto;padding:16px 16px 100px}
+  [hidden]{display:none!important}
+  h1{font-size:22px;margin:0}
+  h2{font-size:15px;margin:22px 0 10px}
+  .redup{color:var(--redup);font-size:13px}
+  button,input,select{font:inherit;color:inherit}
+  button{cursor:pointer;border:0;background:none}
+  button:disabled{opacity:.5}
+  button:focus-visible,input:focus-visible{outline:2px solid var(--utama);outline-offset:2px}
+  header{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:14px}
+  header .kiri{min-width:0}
+  header h1{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  header .kanan{display:flex;gap:6px;flex:none}
+  .kecil{border:1px solid var(--garis);background:var(--kartu);border-radius:99px;padding:8px 14px;font-size:13px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .aksi{border-radius:18px;padding:14px;text-align:left;min-height:112px;display:flex;flex-direction:column;gap:2px}
+  .aksi .ikon{font-size:26px}
+  .aksi b{font-size:15px}
+  .aksi .teks{display:flex;flex-direction:column;gap:2px}
+  .aksi span.redup{color:#4a4233;font-size:12px}
+  .aksi.lebar{grid-column:1/-1;flex-direction:row;align-items:center;gap:12px;min-height:76px}
+  .ringkas{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+  .ringkas>div{border-radius:12px;padding:10px 2px;text-align:center}
+  .ringkas h3{margin:0 0 6px;font-size:13px;font-weight:700;white-space:nowrap}
+  .ringkas b{display:block;font-size:17px;line-height:1.5;white-space:nowrap}
+  .ringkas b.dua{font-size:13px;line-height:1.5}
+  .tidurbar{margin-top:6px;border-radius:12px;padding:10px 12px;background:var(--tidur);display:flex;justify-content:space-between;font-weight:700;font-size:14px}
+  .tanggal{display:flex;justify-content:space-between;align-items:center;margin:22px 0 10px}
+  .tanggal strong{font-size:15px}
+  .item{display:flex;gap:12px;align-items:center;background:var(--kartu);border:1px solid var(--garis);border-radius:14px;padding:10px 12px;margin-bottom:8px}
+  .bulat{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;flex:none}
+  .isi{flex:1;min-width:0;overflow-wrap:anywhere}
+  .sunting{color:var(--utama);font-size:13px;font-weight:700;padding:8px}
+  .samping{display:flex;flex-direction:column;align-items:center}
+  .hapus{color:var(--redup);font-size:13px;padding:8px}
+  .hapus.yakin{color:#a4372c;font-weight:700}
+  .kartu{background:var(--kartu);border:1px solid var(--garis);border-radius:16px;padding:14px;margin-bottom:10px}
+  .kartu b{font-size:15px}
+  .bar{height:8px;border-radius:99px;background:var(--garis);overflow:hidden;margin-top:10px}
+  .bar i{display:block;height:100%;background:var(--utama);border-radius:99px}
+  .utama{width:100%;background:var(--utama);color:#fff;border-radius:14px;padding:13px;font-weight:700}
+  .segmen{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:12px}
+  .segmen button,.umur button{border:1px solid var(--garis);background:var(--kartu);border-radius:99px;padding:9px 4px;font-size:13px}
+  .segmen button[aria-pressed=true],.umur button[aria-pressed=true]{background:var(--utama);border-color:var(--utama);color:#fff;font-weight:700}
+  .umur{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:10px}
+  .umur button{flex:none;padding:9px 14px}
+  svg.grafik{width:100%;height:auto;display:block}
+  svg.grafik text{fill:var(--redup);font-size:10px}
+  .baris{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:var(--kartu);border:1px solid var(--garis);border-radius:14px;padding:11px 12px;margin-bottom:8px}
+  .centang{width:26px;height:26px;border-radius:50%;border:2px solid #bfb6a0;flex:none;display:grid;place-items:center;color:#fff;font-size:15px;font-weight:700}
+  .baris.selesai .centang{background:var(--utama);border-color:var(--utama)}
+  .baris .isi small{display:block;color:var(--redup);font-size:12px;margin-top:2px}
+  .chip{flex:none;font-size:11px;font-weight:700;border-radius:99px;padding:5px 9px;background:var(--garis);color:var(--redup)}
+  .chip.ok{background:var(--vit);color:#3f4a22}
+  .chip.sekarang{background:#d6dcb4;color:#3f4a22}
+  .chip.telat{background:var(--peringatan);color:#7a4a1b}
+  .opsional{font-size:11px;color:var(--redup);font-weight:400}
+  .catatan-kaki{color:var(--redup);font-size:12px;line-height:1.5;margin:14px 2px}
+  nav#tabs{position:fixed;left:0;right:0;bottom:0;background:var(--kartu);border-top:1px solid var(--garis);z-index:4;padding-bottom:env(safe-area-inset-bottom)}
+  nav#tabs div{max-width:480px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr)}
+  nav#tabs button{padding:8px 0 9px;font-size:11px;color:var(--redup);display:flex;flex-direction:column;align-items:center;gap:2px}
+  nav#tabs button span{font-size:20px;filter:grayscale(.6);opacity:.75}
+  nav#tabs button[aria-current=true]{color:var(--utama);font-weight:700}
+  nav#tabs button[aria-current=true] span{filter:none;opacity:1}
+  .tirai{position:fixed;inset:0;background:rgba(30,40,34,.45);display:flex;align-items:flex-end;justify-content:center;z-index:8}
+  .lembar{background:var(--bg);width:100%;max-width:480px;border-radius:22px 22px 0 0;padding:20px 16px 24px;max-height:92vh;overflow:auto}
+  label{display:block;font-size:13px;color:var(--redup);margin:14px 0 6px}
+  input{width:100%;padding:12px;border:1px solid var(--garis);border-radius:12px;background:var(--kartu);min-width:0}
+  .pilihan{display:flex;flex-wrap:wrap;gap:8px}
+  .pilihan button{border:1px solid var(--garis);background:var(--kartu);border-radius:99px;padding:10px 16px;font-size:14px}
+  .pilihan button[aria-pressed=true]{background:var(--utama);border-color:var(--utama);color:#fff}
+  .dua-kolom{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .simpan{width:100%;background:var(--utama);color:#fff;border-radius:14px;padding:14px;font-weight:700;margin-top:20px}
+  .batal{width:100%;padding:12px;color:var(--redup)}
+  .tautan{width:100%;padding:12px;color:var(--redup);font-size:13px;text-decoration:underline}
+  #pesan{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:var(--teks);color:#fff;padding:10px 16px;border-radius:99px;font-size:13px;z-index:9;max-width:90%;text-align:center}
+</style>
+</head>
+<body>
+<main id="masuk" hidden>
+  <h1>👶 Tracker Bayi</h1>
+  <p class="redup">Isi sekali saja di HP ini.</p>
+  <form id="formMasuk">
+    <label for="nama">Nama kamu</label>
+    <input id="nama" placeholder="Ibu / Ayah" required maxlength="20">
+    <label for="kode">Kode keluarga</label>
+    <input id="kode" type="password" required>
+    <button class="simpan">Masuk</button>
+  </form>
+</main>
+
+<main id="app" hidden>
+  <header>
+    <div class="kiri"><h1 id="judul">👶 Tracker Bayi</h1><div class="redup" id="status">Memuat…</div></div>
+    <div class="kanan">
+      <button class="kecil" id="segarkan" aria-label="Segarkan">↻</button>
+      <button class="kecil" id="profil" aria-label="Profil bayi">⚙</button>
+    </div>
+  </header>
+  <div id="isi"></div>
+</main>
+
+<nav id="tabs" hidden><div>
+  <button data-t="catat"><span>📝</span>Catat</button>
+  <button data-t="tumbuh"><span>📈</span>Tumbuh</button>
+  <button data-t="vaksin"><span>💉</span>Vaksin</button>
+  <button data-t="kembang"><span>🧸</span>Kembang</button>
+</div></nav>
+
+<div class="tirai" id="tirai" hidden>
+  <form class="lembar" id="formCatat">
+    <h1 id="judulForm"></h1>
+    <div id="kolom"></div>
+    <button class="simpan" id="tblSimpan">Simpan</button>
+    <button type="button" class="batal" id="batal">Batal</button>
+  </form>
+</div>
+<div id="pesan" role="status" hidden></div>
+
+<script>
+// Dipakai hanya jika di-hosting di GitHub. GANTI dengan link web app (berakhiran /exec).
+const URL_SCRIPT = 'https://script.google.com/macros/s/AKfycbyN0iI76tswdXE1XfSqSTH_WdXmgN4o8lxcq3sIHy9gwkS3wclGFNhYAT67g2Ul9HPx/exec';
+
+/* ================= Data referensi ================= */
+
+// Kurva WHO Child Growth Standards (P3 / P50 / P97), 0-24 bulan. L = laki-laki, P = perempuan.
+const ANCH = [0,1,2,3,4,5,6,7,8,9,10,11,12,15,18,21,24];
+const REF = {
+  L: {
+    bb: [[2.5,3.3,4.3],[3.4,4.5,5.7],[4.4,5.6,7.0],[5.1,6.4,7.9],[5.6,7.0,8.6],[6.1,7.5,9.2],[6.4,7.9,9.7],[6.7,8.3,10.2],[7.0,8.6,10.5],[7.2,8.9,10.9],[7.5,9.2,11.2],[7.7,9.4,11.5],[7.8,9.6,11.8],[8.4,10.3,12.7],[8.9,10.9,13.5],[9.3,11.5,14.3],[9.8,12.2,15.1]],
+    tb: [[46.3,49.9,53.4],[51.1,54.7,58.4],[54.7,58.4,62.2],[57.6,61.4,65.3],[60.0,63.9,67.8],[61.9,65.9,69.9],[63.6,67.6,71.6],[65.1,69.2,73.2],[66.5,70.6,74.7],[67.7,72.0,76.2],[69.0,73.3,77.6],[70.2,74.5,78.9],[71.3,75.7,80.2],[74.4,79.1,83.9],[77.2,82.3,87.3],[79.7,85.1,90.5],[82.1,87.8,93.6]],
+    lk: [[32.1,34.5,36.9],[35.1,37.3,39.5],[36.9,39.1,41.3],[38.3,40.5,42.7],[39.4,41.6,43.9],[40.3,42.6,44.8],[41.0,43.3,45.6],[41.7,44.0,46.3],[42.2,44.5,46.9],[42.6,45.0,47.4],[43.0,45.4,47.8],[43.4,45.8,48.2],[43.6,46.1,48.5],[44.3,46.8,49.3],[44.9,47.4,49.9],[45.3,47.8,50.4],[45.7,48.3,50.8]]
+  },
+  P: {
+    bb: [[2.4,3.2,4.2],[3.2,4.2,5.4],[4.0,5.1,6.5],[4.6,5.8,7.4],[5.1,6.4,8.1],[5.5,6.9,8.7],[5.8,7.3,9.2],[6.1,7.6,9.6],[6.3,7.9,10.0],[6.6,8.2,10.4],[6.8,8.5,10.7],[7.0,8.7,11.0],[7.1,8.9,11.3],[7.7,9.6,12.2],[8.2,10.2,13.0],[8.7,10.9,13.8],[9.2,11.5,14.6]],
+    tb: [[45.6,49.1,52.7],[50.0,53.7,57.4],[53.2,57.1,60.9],[55.8,59.8,63.8],[58.0,62.1,66.2],[59.9,64.0,68.2],[61.5,65.7,70.0],[62.9,67.3,71.6],[64.3,68.7,73.2],[65.6,70.1,74.7],[66.8,71.5,76.1],[68.0,72.8,77.5],[69.2,74.0,78.9],[72.4,77.5,82.7],[75.2,80.7,86.2],[77.9,83.7,89.4],[80.3,86.4,92.5]],
+    lk: [[31.7,33.9,36.1],[34.3,36.5,38.8],[36.0,38.3,40.5],[37.2,39.5,41.9],[38.2,40.6,43.0],[39.0,41.5,43.9],[39.7,42.2,44.6],[40.4,42.8,45.3],[40.9,43.4,45.9],[41.3,43.8,46.3],[41.7,44.2,46.8],[42.0,44.6,47.1],[42.3,44.9,47.5],[43.1,45.7,48.2],[43.6,46.2,48.8],[44.1,46.7,49.4],[44.6,47.2,49.8]]
+  }
+};
+const UKURAN = {
+  bb: {nama:'Berat', judul:'Berat badan', sat:'kg', singkat:'BB'},
+  tb: {nama:'Panjang', judul:'Panjang badan', sat:'cm', singkat:'PB'},
+  lk: {nama:'Lingkar kepala', judul:'Lingkar kepala', sat:'cm', singkat:'LK'}
+};
+
+// Jadwal imunisasi 0-24 bulan: rekomendasi IDAI 2023 dan program Kemenkes.
+const VAKSIN = [
+  {umur:0, label:'Lahir', items:[
+    {id:'hb0', nama:'Hepatitis B dosis 1', ket:'Dalam 24 jam pertama setelah lahir'},
+    {id:'opv0', nama:'Polio tetes (OPV 0)', ket:'Saat lahir atau pulang dari rumah sakit'},
+    {id:'bcg', nama:'BCG', ket:'Sebelum usia 1 bulan'}]},
+  {umur:2, label:'2 bulan', items:[
+    {id:'dpt1', nama:'DTP-HB-Hib 1', ket:'Usia 6 minggu ke atas'},
+    {id:'opv1', nama:'Polio tetes (OPV 1)', ket:''},
+    {id:'rv1', nama:'Rotavirus 1', ket:'Usia 6–12 minggu'},
+    {id:'pcv1', nama:'PCV 1', ket:'Pneumokokus'}]},
+  {umur:3, label:'3 bulan', items:[
+    {id:'dpt2', nama:'DTP-HB-Hib 2', ket:''},
+    {id:'opv2', nama:'Polio tetes (OPV 2)', ket:''}]},
+  {umur:4, label:'4 bulan', items:[
+    {id:'dpt3', nama:'DTP-HB-Hib 3', ket:''},
+    {id:'opv3', nama:'Polio tetes (OPV 3)', ket:''},
+    {id:'ipv1', nama:'Polio suntik (IPV 1)', ket:'Ikuti jadwal program Kemenkes'},
+    {id:'rv2', nama:'Rotavirus 2', ket:'Minimal 4 minggu setelah dosis 1'},
+    {id:'pcv2', nama:'PCV 2', ket:''}]},
+  {umur:6, label:'6 bulan', items:[
+    {id:'pcv3', nama:'PCV 3', ket:''},
+    {id:'flu1', nama:'Influenza 1', ket:'Mulai usia 6 bulan, 2 dosis jarak 4 minggu, ulang tiap tahun'},
+    {id:'rv3', nama:'Rotavirus 3', ket:'Hanya untuk vaksin 3 dosis (RV5), paling lambat usia 32 minggu', opsional:true}]},
+  {umur:7, label:'7 bulan', items:[
+    {id:'flu2', nama:'Influenza 2', ket:'4 minggu setelah dosis 1'}]},
+  {umur:9, label:'9 bulan', items:[
+    {id:'mr1', nama:'Campak-Rubella (MR) 1', ket:''},
+    {id:'ipv2', nama:'Polio suntik (IPV 2)', ket:'Ikuti jadwal program Kemenkes'},
+    {id:'je', nama:'Japanese encephalitis', ket:'Untuk daerah endemis atau bepergian ke sana', opsional:true}]},
+  {umur:12, label:'12 bulan', items:[
+    {id:'pcv4', nama:'PCV booster', ket:'Usia 12–15 bulan'},
+    {id:'var', nama:'Varisela (cacar air)', ket:'Usia 12–18 bulan'},
+    {id:'hepa1', nama:'Hepatitis A 1', ket:'Mulai usia 12 bulan'}]},
+  {umur:15, label:'15 bulan', items:[
+    {id:'mr2', nama:'MR / MMR 2', ket:'Usia 15–18 bulan'}]},
+  {umur:18, label:'18 bulan', items:[
+    {id:'dpt4', nama:'DTP-HB-Hib booster', ket:''},
+    {id:'hepa2', nama:'Hepatitis A 2', ket:'6–18 bulan setelah dosis 1'}]},
+  {umur:24, label:'24 bulan', items:[
+    {id:'tifoid', nama:'Tifoid', ket:'Mulai usia 2 tahun, ulang tiap 3 tahun'}]}
+];
+
+// Tonggak perkembangan: CDC "Learn the Signs. Act Early" (revisi 2022), diterjemahkan.
+const KEMBANG = [
+  {umur:2, items:['Menatap wajahmu','Tampak senang saat kamu mendekat (tersenyum)','Tenang saat diajak bicara atau digendong','Mengeluarkan suara selain menangis','Bereaksi terhadap suara keras','Mengikuti gerakanmu dengan mata','Menatap mainan beberapa detik','Mengangkat kepala saat tengkurap','Menggerakkan kedua tangan dan kaki','Membuka tangan sesaat']},
+  {umur:4, items:['Tersenyum sendiri untuk menarik perhatianmu','Terkekeh saat diajak bercanda','Menatap atau bersuara untuk menarik perhatian','Mengoceh "ooo", "aahh"','Membalas bunyi saat diajak bicara','Menoleh ke arah suara','Membuka mulut saat melihat botol atau payudara','Memandangi tangannya sendiri','Menahan kepala tegak tanpa ditopang saat digendong','Memegang mainan yang diletakkan di tangannya','Mengayunkan tangan ke arah mainan','Membawa tangan ke mulut','Menumpu badan pada siku saat tengkurap']},
+  {umur:6, items:['Mengenali orang yang dikenal','Suka melihat dirinya di cermin','Tertawa','Bergantian bersuara denganmu','Meniup gelembung ("raspberry")','Mengeluarkan suara memekik','Memasukkan benda ke mulut untuk menjelajah','Meraih mainan yang diinginkan','Menutup bibir jika tidak mau makan lagi','Berguling dari tengkurap ke telentang','Menumpu dengan tangan lurus saat tengkurap','Bersandar pada tangan saat duduk']},
+  {umur:9, items:['Malu atau takut pada orang asing','Menunjukkan beberapa ekspresi wajah','Menoleh saat dipanggil namanya','Bereaksi saat kamu pergi (melihat, meraih, menangis)','Tersenyum atau tertawa saat main cilukba','Mengoceh "mamama", "bababa"','Mengangkat tangan minta digendong','Mencari benda yang jatuh dari pandangan','Memukulkan dua benda','Duduk sendiri dari posisi berbaring','Memindahkan benda dari satu tangan ke tangan lain','Menggaruk makanan ke arahnya dengan jari','Duduk tanpa ditopang']},
+  {umur:12, items:['Bermain dengan kamu, seperti tepuk tangan','Melambaikan tangan "dadah"','Memanggil "mama", "papa" atau nama khusus','Mengerti "tidak" (berhenti sejenak)','Memasukkan benda ke wadah','Mencari benda yang kamu sembunyikan','Berdiri dengan berpegangan','Berjalan sambil berpegangan pada furnitur','Minum dari gelas tanpa tutup sambil dipegangi','Mengambil benda kecil dengan ibu jari dan telunjuk']},
+  {umur:15, items:['Meniru anak lain saat bermain','Menunjukkan benda kesukaannya padamu','Bertepuk tangan saat senang','Memeluk boneka','Menunjukkan sayang (memeluk, mencium)','Mencoba mengucapkan satu-dua kata selain "mama"/"papa"','Melihat benda yang dikenal saat disebutkan namanya','Mengikuti perintah dengan isyarat dan kata','Menunjuk untuk meminta sesuatu','Mencoba memakai benda dengan benar (telepon, gelas, buku)','Menumpuk minimal dua benda kecil','Berjalan beberapa langkah sendiri','Menyuap makanan dengan jari']},
+  {umur:18, items:['Menjauh darimu tapi memastikan kamu dekat','Menunjuk untuk menunjukkan hal menarik','Mengulurkan tangan untuk dicuci','Melihat beberapa halaman buku bersamamu','Membantu dipakaikan baju','Mengucapkan tiga kata atau lebih selain "mama"/"papa"','Mengikuti perintah satu langkah tanpa isyarat','Meniru pekerjaan rumah (menyapu)','Bermain sederhana dengan mainan (mendorong mobil-mobilan)','Berjalan tanpa berpegangan','Mencoret-coret','Minum dari gelas tanpa tutup (kadang tumpah)','Makan sendiri dengan jari','Mencoba memakai sendok','Naik-turun sofa atau kursi sendiri']},
+  {umur:24, items:['Peduli saat orang lain sakit atau sedih','Melihat wajahmu untuk tahu cara bereaksi','Menunjuk gambar di buku saat diminta','Mengucapkan minimal dua kata bersama','Menunjuk minimal dua bagian tubuh saat diminta','Memakai lebih banyak isyarat selain melambai dan menunjuk','Memegang sesuatu di satu tangan sambil memakai tangan lain','Mencoba memakai saklar, tombol, atau kenop','Bermain dengan lebih dari satu mainan sekaligus','Menendang bola','Berlari','Berjalan naik beberapa anak tangga (dengan atau tanpa dibantu)','Makan dengan sendok']}
+];
+
+const JENIS = {
+  'ASI': {ikon:'🤱', warna:'var(--asi)', label:'Minum ASI'},
+  'Susu Formula': {ikon:'🍼', warna:'var(--sufor)', label:'Susu Formula'},
+  'Ganti Popok': {ikon:'🧷', warna:'var(--popok)', label:'Ganti Popok'},
+  'Vitamin': {ikon:'💊', warna:'var(--vit)', label:'Vitamin'},
+  'Tidur': {ikon:'😴', warna:'var(--tidur)', label:'Tidur'}
+};
+
+/* ================= Dasar ================= */
+
+const $ = id => document.getElementById(id);
+let S = {catatan:[], profil:{}, tumbuh:[], centang:{}};
+let tab = 'catat', geser = 0, ukuran = 'bb', gKembang = null, terakhir = 0, memori = {}, onKirim = null, teksTombol = 'Simpan';
+
+function baca(k){ try { return localStorage.getItem(k) || memori[k] || ''; } catch(e) { return memori[k] || ''; } }
+function tulis(k,v){ memori[k] = v; try { localStorage.setItem(k,v); } catch(e) {} }
+const salah = m => Object.assign(new Error(m), {ramah:true});
+
+function panggil(fungsi, ...arg){
+  const kode = baca('tb_kode');
+  if (window.google && google.script && google.script.run)
+    return new Promise((ok, no) => google.script.run.withSuccessHandler(ok).withFailureHandler(no)[fungsi](kode, ...arg));
+  if (URL_SCRIPT.indexOf('TEMPEL') === 0) return Promise.reject(salah('Link /exec belum diisi di index.html'));
+  return fetch(URL_SCRIPT, {method:'POST', body:JSON.stringify({fungsi, arg:[kode, ...arg]})})
+    .then(r => r.json()).then(j => { if (!j.ok) throw new Error(j.error); return j.hasil; });
+}
+
+function pesan(t){
+  const p = $('pesan'); p.textContent = t; p.hidden = false;
+  clearTimeout(pesan.t); pesan.t = setTimeout(() => p.hidden = true, 3000);
+}
+function el(tag, kelas, teks){
+  const e = document.createElement(tag);
+  if (kelas) e.className = kelas;
+  if (teks !== undefined) e.textContent = teks;
+  return e;
+}
+function sv(tag, at){
+  const e = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const k in at) e.setAttribute(k, at[k]);
+  return e;
+}
+function tombol(teks, kelas, klik){ const b = el('button', kelas, teks); b.type = 'button'; b.onclick = klik; return b; }
+
+function galat(e){
+  const m = String(e.message || e);
+  if (m.includes('KODE_SALAH')) { tulis('tb_kode',''); tampil(); pesan('Kode keluarga salah'); }
+  else if (e.ramah) pesan(m);
+  else { $('status').textContent = 'Gagal tersambung. Coba segarkan.'; pesan('Gagal. Periksa internet, lalu coba lagi.'); }
+}
+
+/* ================= Tanggal & umur ================= */
+
+const jam = t => new Date(t).toLocaleTimeString('id-ID', {hour:'2-digit', minute:'2-digit'});
+const pad = n => String(n).padStart(2,'0');
+const iso = d => d.getFullYear() + '-' + pad(d.getMonth()+1) + '-' + pad(d.getDate());
+const hariIni = () => iso(new Date());
+const keTanggal = s => new Date(s + 'T00:00:00');
+const tgl = d => d.toLocaleDateString('id-ID', {day:'numeric', month:'short', year:'numeric'});
+const lokal = ms => { const d = new Date(ms); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0,16); };
+function lalu(t){
+  const m = Math.max(0, Math.round((Date.now() - t) / 60000));
+  if (m < 60) return m + ' mnt lalu';
+  if (m < 1440) return Math.floor(m/60) + ' j ' + (m%60) + ' mnt lalu';
+  return Math.floor(m/1440) + ' hari lalu';
+}
+function durasi(m){ m = Number(m); return m < 60 ? m + ' mnt' : Math.floor(m/60) + ' j' + (m%60 ? ' ' + (m%60) + ' mnt' : ''); }
+
+const lahir = () => keTanggal(S.profil.lahir);
+function jatuh(bulan){ const l = lahir(); return new Date(l.getFullYear(), l.getMonth() + bulan, l.getDate()); }
+function umurBln(s){ return (keTanggal(s) - lahir()) / 864e5 / 30.4375; }
+function umurTeks(){
+  const l = lahir(), n = new Date();
+  let b = (n.getFullYear() - l.getFullYear()) * 12 + n.getMonth() - l.getMonth();
+  if (jatuh(b) > n) b--;
+  const hr = Math.floor((n - jatuh(b)) / 864e5);
+  if (b < 0) return 'belum lahir';
+  if (b < 1) return hr === 0 ? 'baru lahir' : hr + ' hari';
+  if (b >= 24) return Math.floor(b/12) + ' th ' + (b%12) + ' bln';
+  return b + ' bln ' + hr + ' hr';
+}
+function umurBulanBulat(){ return Math.max(0, Math.floor(umurBln(hariIni()))); }
+
+/* ================= Form (lembar bawah) ================= */
+
+function pilihan(id, judul, opsi, pilih){
+  const bungkus = el('div'), grup = el('div','pilihan');
+  grup.id = id;
+  const awal = opsi.includes(pilih) ? pilih : opsi[0];
+  opsi.forEach(o => {
+    const b = tombol(o, '', () => grup.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)));
+    b.setAttribute('aria-pressed', o === awal);
+    grup.append(b);
+  });
+  bungkus.append(el('label','',judul), grup);
+  return bungkus;
+}
+function isian(id, judul, tipe, nilai, atribut){
+  const bungkus = el('div'), l = el('label','',judul), i = el('input');
+  l.htmlFor = id; i.id = id; i.type = tipe; i.value = nilai === undefined || nilai === null ? '' : nilai;
+  Object.entries(atribut || {}).forEach(([k,v]) => i.setAttribute(k, v));
+  bungkus.append(l, i);
+  return bungkus;
+}
+const pilihanTerpilih = id => { const b = document.querySelector('#' + id + ' [aria-pressed=true]'); return b ? b.textContent : ''; };
+
+function bukaForm(judul, nodes, kirim, tbl, bisaBatal){
+  $('judulForm').textContent = judul;
+  $('kolom').replaceChildren(...nodes);
+  onKirim = kirim; teksTombol = tbl || 'Simpan';
+  $('tblSimpan').textContent = teksTombol; $('tblSimpan').disabled = false;
+  $('batal').hidden = bisaBatal === false;
+  $('tirai').hidden = false;
+}
+function tutupForm(){ $('tirai').hidden = true; onKirim = null; }
+
+$('formCatat').onsubmit = ev => {
+  ev.preventDefault();
+  if (!onKirim) return;
+  $('tblSimpan').disabled = true; $('tblSimpan').textContent = 'Menyimpan…';
+  Promise.resolve().then(onKirim).then(() => tutupForm())
+    .catch(e => { $('tblSimpan').disabled = false; $('tblSimpan').textContent = teksTombol; galat(e); });
+};
+$('batal').onclick = tutupForm;
+
+/* ================= Catat harian ================= */
+
+const rincian = d => d.aktivitas === 'Tidur'
+  ? [d.detail, d.jumlah !== '' ? durasi(d.jumlah) : ''].filter(Boolean).join(' · ')
+  : [d.detail, d.jumlah !== '' ? d.jumlah + ' ' + d.satuan : ''].filter(Boolean).join(' · ');
+
+function vCatat(){
+  const grid = el('div','grid');
+  Object.entries(JENIS).forEach(([nama, j]) => {
+    const akhir = S.catatan.find(d => d.aktivitas === nama && d.waktu <= Date.now());
+    const b = tombol('', 'aksi' + (nama === 'Tidur' ? ' lebar' : ''), () => bukaCatat(nama));
+    b.style.background = j.warna;
+    const teks = el('div','teks');
+    teks.append(el('b','', '+ ' + j.label), el('span','redup', akhir ? 'Terakhir ' + lalu(akhir.waktu) : 'Belum ada catatan'));
+    if (akhir && rincian(akhir)) teks.append(el('span','redup', rincian(akhir)));
+    b.append(el('span','ikon', j.ikon), teks);
+    grid.append(b);
+  });
+
+  const hari = new Date(); hari.setDate(hari.getDate() + geser);
+  const nav = el('div','tanggal');
+  const mundur = tombol('‹','kecil', () => { geser--; render(); }), maju = tombol('›','kecil', () => { geser++; render(); });
+  mundur.setAttribute('aria-label','Hari sebelumnya'); maju.setAttribute('aria-label','Hari berikutnya');
+  mundur.disabled = geser <= -6; maju.disabled = geser >= 0;
+  nav.append(mundur, el('strong','', geser === 0 ? 'Hari ini' : geser === -1 ? 'Kemarin' : hari.toLocaleDateString('id-ID', {weekday:'long', day:'numeric', month:'short'})), maju);
+
+  const list = S.catatan.filter(d => new Date(d.waktu).toDateString() === hari.toDateString());
+  const per = n => list.filter(d => d.aktivitas === n);
+  const total = (n, s) => per(n).filter(d => d.satuan === s).reduce((a,d) => a + Number(d.jumlah || 0), 0);
+  const popok = per('Ganti Popok');
+  const kali = kata => popok.filter(d => d.detail.toLowerCase().includes(kata)).length + '×';
+  const kotak = [
+    ['ASI', [total('ASI','ml') + ' ml']],
+    ['Susu Formula', [total('Susu Formula','ml') + ' ml']],
+    ['Ganti Popok', ['Pipis ' + kali('pipis'), 'Pup ' + kali('pup')]],
+    ['Vitamin', [per('Vitamin').length + '×']]
+  ];
+  const ringkas = el('div','ringkas');
+  ringkas.append(...kotak.map(([nama, isi]) => {
+    const d = el('div'); d.style.background = JENIS[nama].warna;
+    d.append(el('h3','', {'Ganti Popok':'Popok','Susu Formula':'Sufor'}[nama] || nama), ...isi.map(t => el('b', isi.length > 1 ? 'dua' : '', t)));
+    return d;
+  }));
+  const tidur = el('div','tidurbar');
+  tidur.append(el('span','','😴 Tidur'), el('span','', per('Tidur').length ? durasi(per('Tidur').reduce((a,d) => a + Number(d.jumlah || 0), 0)) : '0 mnt'));
+
+  const riwayat = el('div');
+  if (list.length) list.forEach(d => riwayat.append(itemCatat(d))); else riwayat.append(el('p','redup','Belum ada catatan di hari ini.'));
+  return [grid, nav, ringkas, tidur, el('h2','','Riwayat'), riwayat];
+}
+
+function itemCatat(d){
+  const j = JENIS[d.aktivitas] || {ikon:'•', warna:'var(--garis)', label:d.aktivitas};
+  const baris = el('div','item'), ikon = el('div','bulat', j.ikon), isi = el('div','isi');
+  ikon.style.background = j.warna;
+  isi.append(el('div','', jam(d.waktu) + ' · ' + j.label),
+    el('div','redup', [rincian(d), d.catatan, d.oleh && 'oleh ' + d.oleh].filter(Boolean).join(' · ')));
+  const h = tombol('Hapus','hapus', () => {
+    if (!h.classList.contains('yakin')) {
+      h.classList.add('yakin'); h.textContent = 'Yakin?';
+      setTimeout(() => { h.classList.remove('yakin'); h.textContent = 'Hapus'; }, 3000);
+      return;
+    }
+    h.disabled = true;
+    panggil('hapus', d.id).then(r => { S.catatan = r; render(); pesan('Catatan dihapus'); }).catch(e => { h.disabled = false; galat(e); });
+  });
+  const samping = el('div','samping');
+  samping.append(tombol('Edit','sunting', () => bukaCatat(d.aktivitas, d)), h);
+  baris.append(ikon, isi, samping);
+  return baris;
+}
+
+function aturAsi(pilih){
+  const l = document.querySelector('label[for=jumlah]');
+  if (l) l.textContent = pilih === 'ASI perah (botol)' ? 'Jumlah (ml)' : 'Lama menyusu (menit)';
+}
+
+function bukaCatat(nama, d){
+  const idLama = d ? d.id : '';
+  const idBaru = idLama || (Date.now().toString(36) + Math.random().toString(36).slice(2,8));
+  const k = [];
+  if (nama === 'ASI') {
+    k.push(pilihan('detail','Cara',['Kiri','Kanan','Kiri & kanan','ASI perah (botol)'], d && d.detail),
+      isian('jumlah','Lama menyusu (menit)','number', d ? d.jumlah : '', {min:1, max:500, inputmode:'numeric'}));
+    k[0].querySelectorAll('button').forEach(b => b.addEventListener('click', () => aturAsi(b.textContent)));
+  }
+  if (nama === 'Susu Formula') k.push(isian('jumlah','Jumlah (ml)','number', d ? d.jumlah : '', {min:1, max:500, inputmode:'numeric', required:true}));
+  if (nama === 'Ganti Popok') k.push(pilihan('detail','Isi popok',['Pipis','Pup','Pipis & pup'], d && d.detail));
+  if (nama === 'Vitamin') {
+    const i = d ? d.detail.indexOf(', ') : -1;
+    k.push(isian('namaVit','Nama vitamin','text', d ? (i < 0 ? d.detail : d.detail.slice(0,i)) : (baca('tb_vit') || 'Vitamin D')),
+      isian('dosis','Dosis (opsional, mis. 1 tetes)','text', d ? (i < 0 ? '' : d.detail.slice(i+2)) : baca('tb_dosis')));
+  }
+  if (nama === 'Tidur') {
+    const jamIni = new Date(d ? d.waktu : Date.now()).getHours();
+    const m = d ? Number(d.jumlah) || 0 : '';
+    k.push(pilihan('detail','Jenis',['Tidur siang','Tidur malam'], d ? d.detail : (jamIni >= 18 || jamIni < 6 ? 'Tidur malam' : 'Tidur siang')));
+    const dk = el('div','dua-kolom');
+    dk.append(isian('jam','Lama (jam)','number', d ? Math.floor(m/60) : '', {min:0, max:23, inputmode:'numeric'}),
+      isian('menit','Lama (menit)','number', d ? m%60 : '', {min:0, max:59, inputmode:'numeric'}));
+    k.push(dk);
+  }
+  k.push(isian('waktu', nama === 'Tidur' ? 'Mulai tidur' : 'Waktu', 'datetime-local', lokal(d ? d.waktu : Date.now()), {required:true}),
+    isian('catatan','Catatan (opsional)','text', d ? d.catatan : '', {maxlength:200}));
+
+  bukaForm((d ? 'Edit ' : '') + JENIS[nama].ikon + ' ' + JENIS[nama].label, k, () => {
+    const c = {id:idBaru, aktivitas:nama, waktu:new Date($('waktu').value).getTime(), detail:pilihanTerpilih('detail'),
+      jumlah:'', satuan:'', catatan:$('catatan').value, oleh: d ? d.oleh : baca('tb_nama')};
+    if (isNaN(c.waktu)) throw salah('Waktu tidak valid');
+    if ($('jumlah') && $('jumlah').value) {
+      c.jumlah = Number($('jumlah').value);
+      c.satuan = (nama === 'Susu Formula' || c.detail === 'ASI perah (botol)') ? 'ml' : 'menit';
+    }
+    if (nama === 'Vitamin') {
+      tulis('tb_vit', $('namaVit').value); tulis('tb_dosis', $('dosis').value);
+      c.detail = [$('namaVit').value, $('dosis').value].filter(Boolean).join(', ');
+    }
+    if (nama === 'Tidur') {
+      c.jumlah = (Number($('jam').value) || 0) * 60 + (Number($('menit').value) || 0);
+      c.satuan = 'menit';
+      if (c.jumlah <= 0) throw salah('Isi lama tidur');
+    }
+    return (idLama ? panggil('ubah', idLama, c) : panggil('simpan', c)).then(r => {
+      if (!idLama) geser = 0;
+      S.catatan = r; render(); pesan(idLama ? 'Perubahan tersimpan ✓' : 'Tersimpan ✓');
+    });
+  });
+  if (nama === 'ASI') aturAsi((d && d.detail) || 'Kiri');
+}
+
+/* ================= Profil ================= */
+
+function bukaProfil(wajib){
+  const k = [
+    isian('pNama','Nama bayi','text', S.profil.nama, {required:true, maxlength:30}),
+    isian('pLahir','Tanggal lahir','date', S.profil.lahir, {required:true, max:hariIni()}),
+    pilihan('pjk','Jenis kelamin (untuk memilih kurva WHO)',['Laki-laki','Perempuan'], S.profil.jk === 'P' ? 'Perempuan' : 'Laki-laki')
+  ];
+  if (!wajib) k.push(tombol('Ganti nama pengguna / kode keluarga','tautan', () => { tutupForm(); tulis('tb_kode',''); tampil(); }));
+  bukaForm(wajib ? 'Kenalan dulu 👶' : 'Profil bayi', k, () => {
+    const p = {nama:$('pNama').value.trim(), lahir:$('pLahir').value, jk: pilihanTerpilih('pjk') === 'Perempuan' ? 'P' : 'L'};
+    if (!p.nama || !p.lahir) throw salah('Nama dan tanggal lahir wajib diisi');
+    return panggil('simpanProfil', p).then(r => { S.profil = r; render(); pesan('Profil tersimpan ✓'); });
+  }, 'Simpan', !wajib);
+}
+
+function perluProfil(){
+  const k = el('div','kartu');
+  k.append(el('p','','Isi dulu nama dan tanggal lahir bayi supaya fitur ini bisa dipakai.'), tombol('Isi profil bayi','utama', () => bukaProfil(!S.profil.nama)));
+  return [k];
+}
+
+/* ================= Tumbuh ================= */
+
+function ref(jk, m, x){
+  const a = REF[jk][m];
+  x = Math.max(0, Math.min(24, x));
+  let i = 0;
+  while (i < ANCH.length - 2 && ANCH[i+1] <= x) i++;
+  const f = (x - ANCH[i]) / (ANCH[i+1] - ANCH[i]);
+  return a[i].map((v,k) => v + (a[i+1][k] - v) * f);
+}
+
+function titikUkur(m){
+  return S.tumbuh.filter(t => t[m] !== '' && t[m] !== null && t[m] !== undefined)
+    .map(t => ({x: umurBln(t.tanggal), y: Number(t[m]), t})).filter(p => p.x >= 0).sort((a,b) => a.x - b.x);
+}
+
+function grafik(m){
+  const jk = S.profil.jk === 'P' ? 'P' : 'L';
+  const pts = titikUkur(m).filter(p => p.x <= 24.5);
+  const butuh = Math.max(umurBln(hariIni()), ...pts.map(p => p.x), 0) + 1;
+  const xmax = [6,12,18,24].find(v => v >= butuh) || 24;
+  const W = 340, H = 230, ml = 38, mr = 12, mt = 22, mb = 30;
+  const xs = []; for (let x = 0; x <= xmax + 1e-9; x += 0.25) xs.push(x);
+  const baris = xs.map(x => ref(jk, m, x));
+  let lo = Math.min(...baris.map(r => r[0]), ...pts.map(p => p.y)), hi = Math.max(...baris.map(r => r[2]), ...pts.map(p => p.y));
+  const langkah = [0.5,1,2,5,10].find(s => (hi - lo) / s <= 7) || 10;
+  lo = Math.floor(lo / langkah) * langkah; hi = Math.ceil(hi / langkah) * langkah;
+  const X = x => ml + (x / xmax) * (W - ml - mr), Y = y => mt + (1 - (y - lo) / (hi - lo)) * (H - mt - mb);
+
+  const g = sv('svg', {viewBox:'0 0 ' + W + ' ' + H, class:'grafik', role:'img', 'aria-label':'Grafik ' + UKURAN[m].judul + ' dibanding kurva WHO'});
+  for (let v = lo; v <= hi + 1e-9; v += langkah) {
+    g.append(sv('line', {x1:ml, x2:W-mr, y1:Y(v), y2:Y(v), stroke:'#e3dac6', 'stroke-width':1}));
+    const t = sv('text', {x:ml-6, y:Y(v)+3, 'text-anchor':'end'}); t.textContent = +v.toFixed(1); g.append(t);
+  }
+  const lx = xmax <= 6 ? 1 : xmax <= 12 ? 2 : 3;
+  for (let x = 0; x <= xmax; x += lx) {
+    const t = sv('text', {x:X(x), y:H-mb+14, 'text-anchor':'middle'}); t.textContent = x; g.append(t);
+  }
+  const jt = sv('text', {x:(ml + W - mr)/2, y:H-4, 'text-anchor':'middle'}); jt.textContent = 'usia (bulan)'; g.append(jt);
+  const sat = sv('text', {x:ml-6, y:8, 'text-anchor':'end'}); sat.textContent = UKURAN[m].sat; g.append(sat);
+
+  const atas = xs.map((x,i) => X(x).toFixed(1) + ',' + Y(baris[i][2]).toFixed(1));
+  const bawah = xs.map((x,i) => X(x).toFixed(1) + ',' + Y(baris[i][0]).toFixed(1)).reverse();
+  g.append(sv('polygon', {points:atas.concat(bawah).join(' '), fill:'#d6dcb4', opacity:.75}));
+  g.append(sv('polyline', {points:xs.map((x,i) => X(x).toFixed(1) + ',' + Y(baris[i][1]).toFixed(1)).join(' '), fill:'none', stroke:'#5f6b3a', 'stroke-width':1.5, 'stroke-dasharray':'4 3'}));
+  if (pts.length > 1) g.append(sv('polyline', {points:pts.map(p => X(Math.min(p.x, xmax)).toFixed(1) + ',' + Y(p.y).toFixed(1)).join(' '), fill:'none', stroke:'#a4562f', 'stroke-width':2.5, 'stroke-linejoin':'round'}));
+  pts.forEach((p, i) => {
+    g.append(sv('circle', {cx:X(Math.min(p.x, xmax)), cy:Y(p.y), r:i === pts.length - 1 ? 5 : 3.5, fill:'#a4562f', stroke:'#fff', 'stroke-width':1.5}));
+  });
+  return g;
+}
+
+function vTumbuh(){
+  if (!S.profil.lahir) return perluProfil();
+  const jk = S.profil.jk === 'P' ? 'P' : 'L', m = ukuran;
+  const seg = el('div','segmen');
+  Object.keys(UKURAN).forEach(k => {
+    const b = tombol(UKURAN[k].nama, '', () => { ukuran = k; render(); });
+    b.setAttribute('aria-pressed', k === m); seg.append(b);
+  });
+  const kartuGrafik = el('div','kartu'); kartuGrafik.append(grafik(m));
+  const legenda = el('div','redup', 'Area hijau: rentang WHO (P3–P97). Garis putus-putus: median.');
+  legenda.style.marginTop = '6px'; kartuGrafik.append(legenda);
+
+  const info = el('div','kartu'), pts = titikUkur(m);
+  if (pts.length) {
+    const p = pts[pts.length - 1], r = ref(jk, m, p.x);
+    const status = p.y < r[0] ? 'Di bawah rentang WHO (di bawah P3). Sebaiknya dibicarakan dengan dokter atau posyandu.'
+      : p.y > r[2] ? 'Di atas rentang WHO (di atas P97). Sebaiknya dibicarakan dengan dokter atau posyandu.'
+      : 'Dalam rentang WHO (P3–P97).';
+    info.append(el('b','', UKURAN[m].judul + ' terakhir: ' + p.y + ' ' + UKURAN[m].sat),
+      el('div','redup', tgl(keTanggal(p.t.tanggal)) + ' · usia ' + p.x.toFixed(1) + ' bulan'),
+      el('p','', status), el('div','redup', 'Median WHO di usia ini ' + r[1].toFixed(1) + ' ' + UKURAN[m].sat + ', rentang ' + r[0].toFixed(1) + '–' + r[2].toFixed(1) + '.'));
+    if (p.x > 24.5) info.append(el('div','redup','Kurva WHO di aplikasi ini baru sampai 24 bulan.'));
+  } else info.append(el('b','', 'Belum ada data ' + UKURAN[m].judul.toLowerCase()), el('div','redup','Catat pengukuran pertama untuk melihat grafiknya.'));
+
+  const tambah = tombol('+ Catat pengukuran','utama', () => bukaUkur());
+  const daftar = el('div');
+  daftar.append(el('h2','','Riwayat pengukuran'));
+  if (!S.tumbuh.length) daftar.append(el('p','redup','Belum ada pengukuran.'));
+  S.tumbuh.forEach(t => {
+    const baris = el('div','item'), isi = el('div','isi');
+    const ringkasan = ['bb','tb','lk'].filter(k => t[k] !== '').map(k => UKURAN[k].singkat + ' ' + t[k] + ' ' + UKURAN[k].sat).join(' · ');
+    isi.append(el('div','', tgl(keTanggal(t.tanggal)) + ' · ' + umurBln(t.tanggal).toFixed(1) + ' bln'),
+      el('div','redup', [ringkasan, t.catatan, t.oleh && 'oleh ' + t.oleh].filter(Boolean).join(' · ')));
+    const h = tombol('Hapus','hapus', () => {
+      if (!h.classList.contains('yakin')) {
+        h.classList.add('yakin'); h.textContent = 'Yakin?';
+        setTimeout(() => { h.classList.remove('yakin'); h.textContent = 'Hapus'; }, 3000);
+        return;
+      }
+      h.disabled = true;
+      panggil('hapusTumbuh', t.id).then(r => { S.tumbuh = r; render(); pesan('Pengukuran dihapus'); }).catch(e => { h.disabled = false; galat(e); });
+    });
+    const samping = el('div','samping'); samping.append(tombol('Edit','sunting', () => bukaUkur(t)), h);
+    baris.append(isi, samping); daftar.append(baris);
+  });
+  const kaki = el('p','catatan-kaki','Kurva: WHO Child Growth Standards (0–24 bulan, nilai antar bulan diperkirakan secara linear). Posisi di luar P3–P97 tidak otomatis berarti ada masalah, dan arah tren lebih penting daripada satu angka. Selalu diskusikan dengan tenaga kesehatan.');
+  return [seg, kartuGrafik, info, tambah, daftar, kaki];
+}
+
+function bukaUkur(t){
+  const idLama = t ? t.id : '';
+  const idBaru = idLama || (Date.now().toString(36) + Math.random().toString(36).slice(2,8));
+  const k = [
+    isian('uTgl','Tanggal','date', t ? t.tanggal : hariIni(), {required:true, max:hariIni(), min:S.profil.lahir}),
+    isian('uBb','Berat badan (kg)','number', t ? t.bb : '', {step:'any', min:0.5, max:40, inputmode:'decimal'}),
+    isian('uTb','Panjang badan (cm)','number', t ? t.tb : '', {step:'any', min:30, max:130, inputmode:'decimal'}),
+    isian('uLk','Lingkar kepala (cm)','number', t ? t.lk : '', {step:'any', min:20, max:60, inputmode:'decimal'}),
+    isian('uCat','Catatan (opsional)','text', t ? t.catatan : '', {maxlength:200})
+  ];
+  bukaForm((t ? 'Edit ' : '') + '📏 Pengukuran', k, () => {
+    const x = {id:idBaru, tanggal:$('uTgl').value, bb:$('uBb').value, tb:$('uTb').value, lk:$('uLk').value, catatan:$('uCat').value, oleh: t ? t.oleh : baca('tb_nama')};
+    if (!x.tanggal) throw salah('Tanggal wajib diisi');
+    if (x.bb === '' && x.tb === '' && x.lk === '') throw salah('Isi minimal satu ukuran');
+    ['bb','tb','lk'].forEach(f => { x[f] = x[f] === '' ? '' : Number(x[f]); });
+    return panggil('simpanTumbuh', x).then(r => { S.tumbuh = r; render(); pesan('Tersimpan ✓'); });
+  });
+}
+
+/* ================= Vaksin ================= */
+
+function statusV(i, umur){
+  const t = S.centang['V:' + i.id];
+  if (t) return {k:'ok', teks:tgl(keTanggal(t))};
+  const h = new Date(); h.setHours(0,0,0,0);
+  const sel = Math.round((h - jatuh(umur)) / 864e5);
+  if (sel > 14) return {k:'telat', teks:'Belum tercatat'};
+  if (sel >= -14) return {k:'sekarang', teks:'Waktunya'};
+  return {k:'', teks:'Nanti'};
+}
+
+function vVaksin(){
+  if (!S.profil.lahir) return perluProfil();
+  const semua = VAKSIN.flatMap(g => g.items.filter(i => !i.opsional).map(i => ({...i, umur:g.umur})));
+  const sudah = semua.filter(i => S.centang['V:' + i.id]).length;
+  const berikut = semua.find(i => !S.centang['V:' + i.id]);
+  const kartu = el('div','kartu');
+  kartu.append(el('b','', '💉 ' + sudah + ' dari ' + semua.length + ' vaksin tercatat'));
+  const bar = el('div','bar'), isiBar = el('i'); isiBar.style.width = (sudah / semua.length * 100) + '%'; bar.append(isiBar); kartu.append(bar);
+  if (berikut) kartu.append(el('div','redup','Berikutnya: ' + berikut.nama + ' · sekitar ' + tgl(jatuh(berikut.umur))));
+  else kartu.append(el('div','redup','Semua vaksin dalam daftar sudah tercatat 🎉'));
+
+  const out = [kartu];
+  VAKSIN.forEach(g => {
+    out.push(el('h2','', g.label + ' · ' + tgl(jatuh(g.umur))));
+    g.items.forEach(i => {
+      const s = statusV(i, g.umur), selesai = s.k === 'ok';
+      const b = tombol('', 'baris' + (selesai ? ' selesai' : ''), () => bukaVaksin(i, g.umur));
+      const isi = el('div','isi');
+      const judul = el('div','', i.nama + ' '); if (i.opsional) judul.append(el('span','opsional','(opsional)'));
+      isi.append(judul); if (i.ket) isi.append(el('small','', i.ket));
+      b.append(el('span','centang', selesai ? '✓' : ''), isi, el('span','chip ' + s.k, s.teks));
+      out.push(b);
+    });
+  });
+  out.push(el('p','catatan-kaki','Ringkasan rekomendasi jadwal imunisasi IDAI 2023 dan program Kemenkes untuk usia 0–24 bulan. Jadwal tiap anak bisa berbeda (misalnya merek vaksin atau keterlambatan), jadi ikuti anjuran dokter, bidan, atau posyandu. Tanggal "sekitar" dihitung dari tanggal lahir.'));
+  return out;
+}
+
+function bukaVaksin(i, umur){
+  const kunci = 'V:' + i.id, ada = S.centang[kunci];
+  const simpanTgl = t => panggil('setCentang', kunci, t, baca('tb_nama')).then(r => { S.centang = r; render(); });
+  const k = [isian('vTgl','Tanggal diberikan','date', ada || hariIni(), {required:true, max:hariIni()})];
+  if (i.ket) k.unshift(el('div','redup', i.ket));
+  if (ada) k.push(tombol('Batalkan tanda','tautan', () => { tutupForm(); simpanTgl('').then(() => pesan('Tanda dibatalkan')).catch(galat); }));
+  bukaForm('💉 ' + i.nama, k, () => {
+    if (!$('vTgl').value) throw salah('Tanggal wajib diisi');
+    return simpanTgl($('vTgl').value).then(() => pesan('Tersimpan ✓'));
+  }, ada ? 'Simpan perubahan' : 'Tandai sudah diberikan');
+}
+
+/* ================= Kembang ================= */
+
+function vKembang(){
+  if (!S.profil.lahir) return perluProfil();
+  if (gKembang === null) {
+    const b = umurBulanBulat();
+    gKembang = KEMBANG.filter(g => g.umur <= b).map(g => g.umur).pop() || 2;
+  }
+  const chips = el('div','umur');
+  KEMBANG.forEach(g => {
+    const b = tombol(g.umur + ' bln', '', () => { gKembang = g.umur; render(); });
+    b.setAttribute('aria-pressed', g.umur === gKembang); chips.append(b);
+  });
+  const g = KEMBANG.find(x => x.umur === gKembang);
+  const selesai = g.items.filter((_, i) => S.centang['K:' + g.umur + '.' + i]).length;
+  const kartu = el('div','kartu');
+  kartu.append(el('b','', '🧸 Usia ' + g.umur + ' bulan: ' + selesai + ' dari ' + g.items.length + ' sudah terlihat'));
+  const bar = el('div','bar'), isiBar = el('i'); isiBar.style.width = (selesai / g.items.length * 100) + '%'; bar.append(isiBar); kartu.append(bar);
+  kartu.append(el('div','redup','Usia bayi sekarang: ' + umurTeks() + '. Ketuk untuk menandai kemampuan yang sudah terlihat.'));
+  const out = [chips, kartu];
+  g.items.forEach((teks, i) => {
+    const kunci = 'K:' + g.umur + '.' + i, tanggal = S.centang[kunci];
+    const b = tombol('', 'baris' + (tanggal ? ' selesai' : ''), () => ubahKembang(kunci));
+    const isi = el('div','isi', teks);
+    if (tanggal) isi.append(el('small','', 'Terlihat ' + tgl(keTanggal(tanggal))));
+    b.append(el('span','centang', tanggal ? '✓' : ''), isi);
+    out.push(b);
+  });
+  out.push(el('p','catatan-kaki','Tonggak perkembangan dari CDC "Learn the Signs. Act Early" (revisi 2022), diterjemahkan. Ini panduan umum, bukan alat diagnosis. Setiap anak berkembang dengan kecepatan berbeda. Jika banyak yang belum terlihat, atau kemampuan yang sudah ada hilang, bicarakan dengan dokter anak.'));
+  return out;
+}
+
+function ubahKembang(kunci){
+  const sebelum = S.centang[kunci], baru = sebelum ? '' : hariIni();
+  if (baru) S.centang[kunci] = baru; else delete S.centang[kunci];
+  render();
+  panggil('setCentang', kunci, baru, baca('tb_nama')).then(r => { S.centang = r; render(); })
+    .catch(e => { if (sebelum) S.centang[kunci] = sebelum; else delete S.centang[kunci]; render(); galat(e); });
+}
+
+/* ================= Render & alur ================= */
+
+function render(){
+  $('judul').textContent = '👶 ' + (S.profil.nama || 'Tracker Bayi');
+  $('status').textContent = [S.profil.lahir && umurTeks(), terakhir && 'diperbarui ' + jam(terakhir)].filter(Boolean).join(' · ') || 'Memuat…';
+  document.querySelectorAll('#tabs button').forEach(b => b.setAttribute('aria-current', b.dataset.t === tab));
+  $('isi').replaceChildren(...({catat:vCatat, tumbuh:vTumbuh, vaksin:vVaksin, kembang:vKembang}[tab])());
+}
+
+function muat(){
+  if (!baca('tb_kode')) return;
+  return panggil('muatSemua').then(r => {
+    S = r; terakhir = Date.now(); render();
+    if (!S.profil.nama && $('tirai').hidden) bukaProfil(true);
+  }).catch(galat);
+}
+
+function tampil(){
+  const sudah = baca('tb_kode') && baca('tb_nama');
+  $('masuk').hidden = !!sudah; $('app').hidden = !sudah; $('tabs').hidden = !sudah; tutupForm();
+  if (sudah) { render(); muat(); }
+}
+
+$('formMasuk').onsubmit = ev => {
+  ev.preventDefault();
+  tulis('tb_nama', $('nama').value.trim()); tulis('tb_kode', $('kode').value.trim()); tampil();
+};
+document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => { tab = b.dataset.t; render(); window.scrollTo(0, 0); });
+$('segarkan').onclick = muat;
+$('profil').onclick = () => bukaProfil(false);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) muat(); });
+setInterval(() => { if (!document.hidden && $('tirai').hidden) muat(); }, 30000);
+tampil();
+</script>
+</body>
+</html>
